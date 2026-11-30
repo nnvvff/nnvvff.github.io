@@ -1,0 +1,11 @@
+id,model,prompt,input,n_images,n_single,n_multi,any_top1_correct,any_top1_pct,recall3_pct
+siglip2-base-patch16-384/classname/full_image,siglip2-base-patch16-384,classname,full_image,1756,937,819,211,12.015945330296129,17.416476841305997
+siglip2-base-patch16-384/definition/full_image,siglip2-base-patch16-384,definition,full_image,1756,937,819,249,14.17995444191344,19.928815489749432
+siglip2-large-patch16-384/classname/full_image,siglip2-large-patch16-384,classname,full_image,1756,937,819,154,8.769931662870158,17.313022019741837
+siglip2-large-patch16-384/definition/full_image,siglip2-large-patch16-384,definition,full_image,1756,937,819,208,11.845102505694761,15.12243735763098
+siglip2-so400m-patch16-384/classname/full_image,siglip2-so400m-patch16-384,classname,full_image,1756,937,819,138,7.858769931662871,22.01025056947608
+siglip2-so400m-patch16-384/definition/full_image,siglip2-so400m-patch16-384,definition,full_image,1756,937,819,160,9.111617312072893,15.739369779802582
+siglip2-base-patch16-naflex/classname/full_image,siglip2-base-patch16-naflex,classname,full_image,1756,937,819,147,8.37129840546697,14.748481397114654
+siglip2-base-patch16-naflex/definition/full_image,siglip2-base-patch16-naflex,definition,full_image,1756,937,819,191,10.876993166287017,19.31567957479119
+siglip2-so400m-patch16-naflex/classname/full_image,siglip2-so400m-patch16-naflex,classname,full_image,1756,937,819,188,10.70615034168565,22.382308276385725
+siglip2-so400m-patch16-naflex/definition/full_image,siglip2-so400m-patch16-naflex,definition,full_image,1756,937,819,178,10.136674259681094,17.98215641609719
