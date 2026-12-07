@@ -666,6 +666,76 @@
       border-bottom: none;
     }
 
+
+    /* ==================== 上下留白视觉对称统一规则 ==================== */
+    .slide-content .slide-footer,
+    .slide-table .slide-footer {
+      margin-top: 0;
+    }
+
+    .slide-body {
+      margin: auto 0;
+      flex: 0 0 auto;
+    }
+
+    .slide-content > .editorial-list,
+    .slide-content > .setup-table,
+    .slide-content > .classes-grid {
+      margin-top: auto;
+      margin-bottom: auto;
+      flex: 0 0 auto;
+    }
+
+    .editorial-item:first-child,
+    .editorial-list.compact .editorial-item:first-child,
+    .editorial-list.siglip-list .editorial-item:first-child {
+      padding-top: 0;
+    }
+
+    .editorial-item:last-child,
+    .editorial-list.compact .editorial-item:last-child,
+    .editorial-list.siglip-list .editorial-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    /* 2 条要点的简洁页（第 14、16 页）：拉宽段间呼吸并严格上下对称 */
+    .editorial-list.two-items .editorial-item {
+      padding: 34px 0;
+    }
+
+    .editorial-list.two-items .editorial-item:first-child {
+      padding-top: 0;
+    }
+
+    .editorial-list.two-items .editorial-item:last-child {
+      padding-bottom: 0;
+    }
+
+    .setup-table tr:first-child td {
+      padding-top: 0;
+    }
+
+    .setup-table tr:last-child td {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .slide-body > .kpi-strip,
+    .slide-body > .kpi-strip-3,
+    .slide-body > .best-banner,
+    .slide-body > .table-legend {
+      margin-top: 0;
+    }
+
+    .slide-body > .results-note {
+      margin-bottom: 0;
+    }
+
+    .slide-body > .table-footnote {
+      margin-bottom: 0;
+    }
+
     /* ==================== 打印 / 导出 PDF / 转 PPT ==================== */
     @page {
       size: 13.3333in 7.5in;
@@ -713,7 +783,7 @@
         </div>
 
         <div class="cover-bottom">
-          2026年12月7日
+          Bao Haomin
         </div>
       </section>
     </div>
@@ -755,6 +825,8 @@
           <h2 class="slide-title">数据集介绍（1 / 2）</h2>
           <div class="single-rule"></div>
         </header>
+
+        <div class="slide-body">
 
         <div class="table-legend">
           <div class="legend-items">
@@ -886,6 +958,8 @@
           任务缩写：C: Classification；D: Detection；S: Segmentation；DA: Domain Adaptation；FD: Few-shot Detection。
         </div>
 
+                </div>
+
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
           <span class="page-num">03 / 16</span>
@@ -900,6 +974,8 @@
           <h2 class="slide-title">数据集介绍（2 / 2）</h2>
           <div class="single-rule"></div>
         </header>
+
+        <div class="slide-body">
 
         <div class="table-legend">
           <div class="legend-items">
@@ -1031,6 +1107,8 @@
           ZS: Zero-shot；OVOD: Open-vocabulary；VQA / VG / Cap: 视觉问答 / 视觉定位 / 图像描述。本次合并选用 8 个标黄数据集（排除 XSeg 与独立 114Xray）。
         </div>
 
+                </div>
+
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
           <span class="page-num">04 / 16</span>
@@ -1079,6 +1157,8 @@
           <h2 class="slide-title">Results: Xray36 COCO v3</h2>
           <div class="single-rule"></div>
         </header>
+
+        <div class="slide-body">
 
         <div class="kpi-strip">
           <div class="kpi-cell">
@@ -1133,6 +1213,8 @@
         <p class="results-note">
           验证与测试集已冻结，每类均 ≥ 126 图、131 框，已发布至 Hugging Face (v3)。
         </p>
+
+                </div>
 
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
@@ -1217,7 +1299,7 @@
         </div>
 
         <div class="cover-bottom">
-          2026年12月
+          Bao Haomin
         </div>
       </section>
     </div>
@@ -1300,6 +1382,8 @@
           <div class="single-rule"></div>
         </header>
 
+        <div class="slide-body">
+
         <div class="best-banner">
           <strong>最优配置：</strong>So400m/16 NaFlex + 类名提示 + 1.0× 裁图（30 组条件中排名第 1）
         </div>
@@ -1362,6 +1446,8 @@
           </tbody>
         </table>
 
+                </div>
+
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · SIGLIP 2 ZERO-SHOT ON X-RAY</span>
           <span class="page-num">11 / 16</span>
@@ -1411,7 +1497,7 @@
         </div>
 
         <div class="cover-bottom">
-          2026年12月
+          Bao Haomin
         </div>
       </section>
     </div>
@@ -1424,7 +1510,7 @@
           <div class="single-rule"></div>
         </header>
 
-        <ol class="editorial-list siglip-list">
+        <ol class="editorial-list siglip-list two-items">
           <li class="editorial-item">
             <span class="item-num">1.</span>
             <span class="item-body"><span class="item-lead">提升 X-Ray 识别表现：</span>进一步提升 SigLIP 2 在安检 X 光图像上的目标识别准确率。</span>
@@ -1449,6 +1535,8 @@
           <h2 class="slide-title">What I Tried &amp; Results</h2>
           <div class="single-rule"></div>
         </header>
+
+        <div class="slide-body">
 
         <div class="kpi-strip-3">
           <div class="kpi-cell">
@@ -1492,6 +1580,8 @@
           </tbody>
         </table>
 
+                </div>
+
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · SIGLIP 2 BOTTLENECK DIAGNOSIS</span>
           <span class="page-num">15 / 16</span>
@@ -1507,7 +1597,7 @@
           <div class="single-rule"></div>
         </header>
 
-        <ol class="editorial-list siglip-list">
+        <ol class="editorial-list siglip-list two-items">
           <li class="editorial-item">
             <span class="item-num">1.</span>
             <span class="item-body"><span class="item-lead">Image Encoder 没有问题：</span>X-Ray 图像类内相似度达 70.5%，在冻结图像特征上训练多项逻辑回归可达 78.28%，说明图像编码器已具备良好判别表征。</span>
