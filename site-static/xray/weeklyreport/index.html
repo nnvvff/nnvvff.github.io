@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Progress — X-Ray 数据集合并 &amp; SigLIP 2 零样本实验</title>
+  <style>
+    /* =========================================================
+       基于修改版模板二（经典刊物风 · 单蓝线）
+       画布：标准 PPT 16:9 (13.3333in × 7.5in = 1280px × 720px)
+       字体：Times New Roman + 中文宋体
+       字号：标题 40pt / 正文 24pt（数据集汇总大表与 36 类总览表采用适配字号）
+       色彩：白底 #FFFFFF / 藏青蓝 #0B3D91 / 黑正文 #000000
+       动画：无
+       ========================================================= */
+    :root {
+      --slide-w: 1280px;
+      --slide-h: 720px;
+      --pad-x: 88px;
+      --pad-y: 54px;
+
+      --color-bg: #FFFFFF;
+      --color-blue: #0B3D91;
+      --color-text: #000000;
+      --color-rule: #CBD5E1;
+      --color-muted: #596574;
+
+      /* 原文档表格行底色 */
+      --row-yellow: #FFF2CC;
+      --row-pink: #FCE5CD;
+      --row-white: #FFFFFF;
+      --row-header: #F3F5F8;
+
+      --font-main: "Times New Roman", "Songti SC", "SimSun", "STSong", serif;
+      --size-title: 40pt;
+      --size-body: 24pt;
+      --size-meta: 14pt;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: #E5E9F0;
+      color: var(--color-text);
+      font-family: var(--font-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 36px;
+      padding: 36px 24px 64px;
+    }
+
+    .slide-wrap {
+      width: var(--slide-w);
+      height: var(--slide-h);
+      position: relative;
+      transform-origin: top center;
+    }
+
+    .slide {
+      width: var(--slide-w);
+      height: var(--slide-h);
+      background: var(--color-bg);
+      padding: var(--pad-y) var(--pad-x);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #D0D7E2;
+    }
+
+    /* 单蓝线母题 */
+    .single-rule {
+      width: 100%;
+      height: 2px;
+      background: var(--color-blue);
+      flex-shrink: 0;
+    }
+
+    .single-rule-short {
+      width: 160px;
+      margin: 0 auto;
+      height: 2px;
+      background: var(--color-blue);
+      flex-shrink: 0;
+    }
+
+    /* 统一页眉标题区 */
+    .slide-header {
+      flex-shrink: 0;
+    }
+
+    .slide-title {
+      font-size: var(--size-title);
+      line-height: 1.15;
+      font-weight: 700;
+      color: var(--color-blue);
+      margin-bottom: 14px;
+    }
+
+    /* 统一页脚 */
+    .slide-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--color-rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--size-meta);
+      color: var(--color-muted);
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    .slide-footer .page-num {
+      color: var(--color-blue);
+      font-weight: 700;
+    }
+
+    /* ==================== 1. 封面页 ==================== */
+    .slide-cover {
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .slide-cover .cover-top-label {
+      font-size: var(--size-meta);
+      color: var(--color-blue);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 700;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .slide-cover .cover-center {
+      padding: 24px 40px;
+    }
+
+    .slide-cover .cover-title {
+      font-size: var(--size-title);
+      line-height: 1.25;
+      font-weight: 700;
+      color: var(--color-blue);
+    }
+
+    .slide-cover .cover-rule-gap {
+      margin: 30px auto;
+    }
+
+    .slide-cover .cover-subtitle {
+      font-size: var(--size-body);
+      line-height: 1.45;
+      color: var(--color-text);
+    }
+
+    .slide-cover .cover-bottom {
+      padding-top: 20px;
+      border-top: 1px solid var(--color-rule);
+      font-size: var(--size-body);
+      line-height: 1.4;
+      color: var(--color-text);
+    }
+
+    /* ==================== 2. 单栏列表正文页（Motivation / 类别方案） ==================== */
+    .editorial-list {
+      margin-top: 28px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .editorial-item {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 14px;
+      align-items: baseline;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .editorial-item:first-child {
+      padding-top: 6px;
+    }
+
+    .editorial-item:last-child {
+      border-bottom: none;
+    }
+
+    .editorial-list.compact {
+      margin-top: 24px;
+    }
+
+    .editorial-list.compact .editorial-item {
+      grid-template-columns: 34px 1fr;
+      gap: 8px;
+      padding: 15px 0;
+    }
+
+    .editorial-list.compact .editorial-item:first-child {
+      padding-top: 4px;
+    }
+
+    .item-num {
+      font-size: var(--size-body);
+      font-weight: 700;
+      color: var(--color-blue);
+      line-height: 1.42;
+    }
+
+    .item-body {
+      font-size: var(--size-body);
+      line-height: 1.42;
+      color: var(--color-text);
+    }
+
+    .editorial-list.compact .item-num,
+    .editorial-list.compact .item-body {
+      line-height: 1.38;
+    }
+
+    .editorial-list.compact .item-body {
+      letter-spacing: -0.012em;
+    }
+
+    .item-lead {
+      font-weight: 700;
+      color: var(--color-blue);
+    }
+
+    /* ==================== 3. 数据集汇总表格页 ==================== */
+    .slide-table {
+      padding: 36px 44px 32px;
+    }
+
+    .slide-table .slide-title {
+      margin-bottom: 10px;
+    }
+
+    .table-legend {
+      margin-top: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5pt;
+      color: var(--color-text);
+      flex-shrink: 0;
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 1px solid #94A3B8;
+      vertical-align: middle;
+    }
+
+    .swatch.yellow { background: var(--row-yellow); }
+    .swatch.pink { background: var(--row-pink); }
+    .swatch.white { background: var(--row-white); }
+
+    .dataset-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11.2pt;
+      line-height: 1.22;
+      color: var(--color-text);
+    }
+
+    .dataset-table th,
+    .dataset-table td {
+      border: 1px solid #CBD5E1;
+      padding: 5px 5px;
+      vertical-align: middle;
+      text-align: center;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .dataset-table.roomy td {
+      padding: 7.5px 5px;
+    }
+
+    .dataset-table th {
+      background: var(--row-header);
+      color: var(--color-blue);
+      font-weight: 700;
+      font-size: 11.8pt;
+      padding: 6px 4px;
+      border-bottom: 2px solid var(--color-blue);
+      white-space: nowrap;
+    }
+
+    .dataset-table td.col-name {
+      font-weight: 700;
+      text-align: left;
+      padding-left: 7px;
+    }
+
+    .dataset-table td.col-focus {
+      text-align: left;
+      font-style: italic;
+      padding-left: 7px;
+      padding-right: 7px;
+      font-size: 10.6pt;
+      line-height: 1.2;
+    }
+
+    .dataset-table tr.row-yellow td { background: var(--row-yellow); }
+    .dataset-table tr.row-pink td { background: var(--row-pink); }
+    .dataset-table tr.row-white td { background: var(--row-white); }
+
+    .table-footnote {
+      margin-top: 8px;
+      font-size: 11pt;
+      line-height: 1.25;
+      color: var(--color-muted);
+      flex-shrink: 0;
+    }
+
+    .slide-table .slide-footer {
+      padding-top: 8px;
+    }
+
+    /* ==================== 4. Results 数据集结果概览页 ==================== */
+    .kpi-strip {
+      margin-top: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--color-rule);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex-shrink: 0;
+    }
+
+    .kpi-cell {
+      text-align: center;
+      padding: 0 12px;
+      border-right: 1px solid var(--color-rule);
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-value {
+      font-size: var(--size-title);
+      line-height: 1.08;
+      font-weight: 700;
+      color: var(--color-blue);
+    }
+
+    .kpi-label {
+      margin-top: 6px;
+      font-size: var(--size-body);
+      line-height: 1.25;
+      color: var(--color-text);
+    }
+
+    .split-table {
+      width: 100%;
+      margin-top: 16px;
+      border-collapse: collapse;
+      font-size: var(--size-body);
+      line-height: 1.22;
+      color: var(--color-text);
+      flex-shrink: 0;
+    }
+
+    .split-table th,
+    .split-table td {
+      padding: 7px 16px;
+      border-bottom: 1px solid var(--color-rule);
+      text-align: right;
+    }
+
+    .split-table th:first-child,
+    .split-table td:first-child {
+      text-align: left;
+      padding-left: 4px;
+    }
+
+    .split-table th:last-child,
+    .split-table td:last-child {
+      padding-right: 4px;
+    }
+
+    .split-table th {
+      color: var(--color-blue);
+      font-weight: 700;
+      border-bottom: 2px solid var(--color-blue);
+      padding-top: 2px;
+      padding-bottom: 10px;
+    }
+
+    .split-table td.split-name {
+      font-weight: 700;
+      color: var(--color-blue);
+    }
+
+    .results-note {
+      margin-top: 22px;
+      font-size: var(--size-body);
+      line-height: 1.38;
+      color: var(--color-text);
+    }
+
+    /* ==================== 5. 最终合并 36 类别总览页 ==================== */
+    .classes-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      flex: 1;
+      align-items: start;
+    }
+
+    .classes-col {
+      list-style: none;
+      padding: 0 22px;
+      border-right: 1px solid var(--color-rule);
+    }
+
+    .classes-col:first-child {
+      padding-left: 0;
+    }
+
+    .classes-col:last-child {
+      padding-right: 0;
+      border-right: none;
+    }
+
+    .class-row {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 8px;
+      align-items: baseline;
+      padding: 6px 0;
+      border-bottom: 1px solid #E2E8F0;
+      font-size: 14.5pt;
+      line-height: 1.32;
+      color: var(--color-text);
+    }
+
+    .class-row:last-child {
+      border-bottom: none;
+    }
+
+    .class-idx {
+      font-weight: 700;
+      color: var(--color-blue);
+      text-align: right;
+    }
+
+
+    /* ==================== SigLIP 2 周报专用样式（作用域隔离） ==================== */
+    :root {
+      --color-highlight-bg: #F3F6FB;
+    }
+
+    .editorial-list.siglip-list {
+      margin-top: 26px;
+    }
+
+    .editorial-list.siglip-list .editorial-item {
+      grid-template-columns: 36px 1fr;
+      gap: 10px;
+      padding: 20px 0;
+    }
+
+    .editorial-list.siglip-list .editorial-item:first-child {
+      padding-top: 4px;
+    }
+
+    .setup-table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+      font-size: var(--size-body);
+      line-height: 1.38;
+      color: var(--color-text);
+    }
+
+    .setup-table td {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--color-rule);
+      vertical-align: top;
+    }
+
+    .setup-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .setup-table td.setup-key {
+      width: 220px;
+      font-weight: 700;
+      color: var(--color-blue);
+      padding-right: 24px;
+      white-space: nowrap;
+    }
+
+    .best-banner {
+      margin-top: 16px;
+      padding: 10px 18px;
+      background: var(--color-highlight-bg);
+      border-left: 4px solid var(--color-blue);
+      font-size: 21pt;
+      line-height: 1.32;
+      color: var(--color-text);
+      flex-shrink: 0;
+    }
+
+    .best-banner strong {
+      color: var(--color-blue);
+    }
+
+    .kpi-strip-3 {
+      margin-top: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--color-rule);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      flex-shrink: 0;
+    }
+
+    .kpi-strip-3 .kpi-cell {
+      text-align: center;
+      padding: 0 12px;
+      border-right: 1px solid var(--color-rule);
+    }
+
+    .kpi-strip-3 .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-strip-3 .kpi-value {
+      font-size: 34pt;
+      line-height: 1.08;
+      font-weight: 700;
+      color: var(--color-blue);
+    }
+
+    .kpi-strip-3 .kpi-label {
+      margin-top: 4px;
+      font-size: 18pt;
+      line-height: 1.25;
+      color: var(--color-text);
+    }
+
+    .result-table {
+      width: 100%;
+      margin-top: 14px;
+      border-collapse: collapse;
+      font-size: 19pt;
+      line-height: 1.28;
+      color: var(--color-text);
+      flex-shrink: 0;
+    }
+
+    .result-table th,
+    .result-table td {
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--color-rule);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .result-table th:first-child,
+    .result-table td:first-child {
+      text-align: left;
+      padding-left: 6px;
+    }
+
+    .result-table th:last-child,
+    .result-table td:last-child {
+      padding-right: 6px;
+    }
+
+    .result-table th {
+      color: var(--color-blue);
+      font-weight: 700;
+      border-bottom: 2px solid var(--color-blue);
+      padding-top: 2px;
+      padding-bottom: 8px;
+    }
+
+    .result-table tr.row-best td {
+      background: var(--color-highlight-bg);
+      font-weight: 700;
+    }
+
+    .result-table tr.row-best td:first-child,
+    .result-table tr.row-best td:nth-child(2) {
+      color: var(--color-blue);
+    }
+
+    .result-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ==================== 打印 / 导出 PDF / 转 PPT ==================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: #FFFFFF;
+      }
+      .deck {
+        padding: 0;
+        gap: 0;
+      }
+      .slide-wrap {
+        width: 13.3333in !important;
+        height: 7.5in !important;
+        transform: none !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide-wrap:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .slide {
+        border: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck">
+
+    <!-- ==================== 第 1 页：封面 ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-cover">
+        <div class="cover-top-label">X-RAY PROHIBITED ITEM DETECTION</div>
+
+        <div class="cover-center">
+          <h1 class="cover-title">Weekly Progress</h1>
+          <div class="single-rule-short cover-rule-gap"></div>
+          <p class="cover-subtitle">X-Ray 目标检测数据集合并</p>
+        </div>
+
+        <div class="cover-bottom">
+          2026年12月7日
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 第 2 页：Motivation ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-content">
+        <header class="slide-header">
+          <h2 class="slide-title">Motivation</h2>
+          <div class="single-rule"></div>
+        </header>
+
+        <ol class="editorial-list">
+          <li class="editorial-item">
+            <span class="item-num">1.</span>
+            <span class="item-body">当前 X-Ray 目标检测数据集覆盖违禁品种类较少（多在 10 类左右），缺乏覆盖多类违禁品的统一数据集。</span>
+          </li>
+          <li class="editorial-item">
+            <span class="item-num">2.</span>
+            <span class="item-body">统一不同数据集对同类物品的标签命名：合并同义类别（如将 SwissArmyKnife 并入 Multi-tool knife）。</span>
+          </li>
+          <li class="editorial-item">
+            <span class="item-num">3.</span>
+            <span class="item-body">统一采用标准 COCO 数据格式，便于后续模型训练与评测。</span>
+          </li>
+        </ol>
+
+        <footer class="slide-footer">
+          <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
+          <span class="page-num">02 / 12</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ==================== 第 3 页：数据集介绍 (1/2) ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-table">
+        <header class="slide-header">
+          <h2 class="slide-title">数据集介绍（1 / 2）</h2>
+          <div class="single-rule"></div>
+        </header>
+
+        <div class="table-legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="swatch yellow"></span>选用合并的数据集（8）</span>
+            <span class="legend-item"><span class="swatch pink"></span>有帮助的数据集（2）</span>
+            <span class="legend-item"><span class="swatch white"></span>潜在可合并数据集（6）</span>
+          </div>
+          <span>2019 – 2022（共 16 个公开数据集）</span>
+        </div>
+
+        <table class="dataset-table roomy">
+          <colgroup>
+            <col style="width: 11%;" />
+            <col style="width: 7.5%;" />
+            <col style="width: 6.8%;" />
+            <col style="width: 8.2%;" />
+            <col style="width: 11%;" />
+            <col style="width: 12%;" />
+            <col style="width: 7.5%;" />
+            <col style="width: 6%;" />
+            <col style="width: 30%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>数据集</th>
+              <th>年份</th>
+              <th>类别数</th>
+              <th>Positive</th>
+              <th>总图像数</th>
+              <th>数据类型</th>
+              <th>任务</th>
+              <th>双视角</th>
+              <th>Focus</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-pink">
+              <td class="col-name">SIXray</td>
+              <td>2019</td>
+              <td>6</td>
+              <td>8,929</td>
+              <td>1,059,231</td>
+              <td>Real：地铁自然流量</td>
+              <td>C, D (test)</td>
+              <td>否</td>
+              <td class="col-focus">Recognizing and localizing prohibited items amid severe class imbalance and object overlap.</td>
+            </tr>
+            <tr class="row-yellow">
+              <td class="col-name">OPIXray</td>
+              <td>2020</td>
+              <td>5</td>
+              <td>8,885</td>
+              <td>8,885 (V1)；V2 +10,000 背景</td>
+              <td>Synthetic</td>
+              <td>C, D</td>
+              <td>否</td>
+              <td class="col-focus">Detecting cutters under varying levels of occlusion.</td>
+            </tr>
+            <tr class="row-yellow">
+              <td class="col-name">HiXray</td>
+              <td>2021</td>
+              <td>8</td>
+              <td>45,364</td>
+              <td>45,364</td>
+              <td>Real</td>
+              <td>C, D</td>
+              <td>否</td>
+              <td class="col-focus">Detecting common prohibited items in real airport security screening.</td>
+            </tr>
+            <tr class="row-yellow">
+              <td class="col-name">PIDray</td>
+              <td>2021 / 2023 扩展</td>
+              <td>12</td>
+              <td>47,677</td>
+              <td>124,486（扩展版）</td>
+              <td>Real</td>
+              <td>C, D, S</td>
+              <td>否</td>
+              <td class="col-focus">Detecting prohibited items deliberately concealed among cluttered objects.</td>
+            </tr>
+            <tr class="row-yellow">
+              <td class="col-name">CLCXray</td>
+              <td>2022</td>
+              <td>12</td>
+              <td>9,565</td>
+              <td>9,565</td>
+              <td>Real：自然流量+布置实拍</td>
+              <td>C, D</td>
+              <td>否</td>
+              <td class="col-focus">Detecting overlapping cutters and liquid containers.</td>
+            </tr>
+            <tr class="row-yellow">
+              <td class="col-name">PIXray</td>
+              <td>2022 / 2023 卷期</td>
+              <td>15</td>
+              <td>5,046</td>
+              <td>5,046</td>
+              <td>Real：布置实拍</td>
+              <td>C, D, S</td>
+              <td>否</td>
+              <td class="col-focus">Segmenting overlapping prohibited items with instance-level mask annotations.</td>
+            </tr>
+            <tr class="row-white">
+              <td class="col-name">EDS</td>
+              <td>2022</td>
+              <td>10</td>
+              <td>14,219</td>
+              <td>14,219</td>
+              <td>Real：布置实拍，3 台扫描仪</td>
+              <td>D, DA</td>
+              <td>否</td>
+              <td class="col-focus">Evaluating cross-scanner object detection under domain shifts caused by different imaging hardware.</td>
+            </tr>
+            <tr class="row-white">
+              <td class="col-name">FSOD</td>
+              <td>2022</td>
+              <td>20</td>
+              <td>12,333</td>
+              <td>12,333</td>
+              <td>Real &amp; Synthetic：多库整合+实拍</td>
+              <td>D, FD</td>
+              <td>否</td>
+              <td class="col-focus">Detecting novel prohibited-item classes from few examples under weak visual features and heavy occlusion.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="table-footnote">
+          任务缩写：C: Classification；D: Detection；S: Segmentation；DA: Domain Adaptation；FD: Few-shot Detection。
+        </div>
+
+        <footer class="slide-footer">
+          <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
+          <span class="page-num">03 / 12</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ==================== 第 4 页：数据集介绍 (2/2) ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-table">
+        <header class="slide-header">
+          <h2 class="slide-title">数据集介绍（2 / 2）</h2>
+          <div class="single-rule"></div>
+        </header>
+
+        <div class="table-legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="swatch yellow"></span>选用合并的数据集（8）</span>
+            <span class="legend-item"><span class="swatch pink"></span>有帮助的数据集（2）</span>
+            <span class="legend-item"><span class="swatch white"></span>潜在可合并数据集（6）</span>
+          </div>
+          <span>2024 – 2026（共 16 个公开数据集）</span>
+        </div>
+
+        <table class="dataset-table">
+          <colgroup>
+            <col style="width: 11%;" />
+            <col style="width: 7.5%;" />
+            <col style="width: 6.8%;" />
+            <col style="width: 8.2%;" />
+            <col style="width: 11%;" />
+            <col style="width: 12%;" />
+            <col style="width: 7.5%;" />
+            <col style="width: 6%;" />
+            <col style="width: 30%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>数据集</th>
+              <th>年份</th>
+              <th>类别数</th>
+              <th>Positive</th>
+              <th>总图像数</th>
+              <th>数据类型</th>
+              <th>任务</th>
+              <th>双视角</th>
+              <th>Focus</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-white">
+              <td class="col-name">114Xray</td>
+              <td>2024</td>
+              <td>12</td>
+              <td>58,000</td>
+              <td>1,140,000</td>
+              <td>Real</td>
+              <td>C, D</td>
+              <td>否</td>
+              <td class="col-focus">Detecting common prohibited items across diverse appearances and orientations in subway and parcel screening.</td>
+            </tr>
+            <tr class="row-yellow">
+              <td class="col-name">DvXray</td>
+              <td>2024</td>
+              <td>15</td>
+              <td>10,000 张（5,000 对）</td>
+              <td>32,000 张（16,000 对）</td>
+              <td>Real：双视角扫描</td>
+              <td>C, D</td>
+              <td>是</td>
+              <td class="col-focus">Using complementary baggage views to recognize and localize prohibited items obscured in one projection.</td>
+            </tr>
+            <tr class="row-yellow">
+              <td class="col-name">LDXray</td>
+              <td>2024 / 2025 CVPR</td>
+              <td>12</td>
+              <td>未单列</td>
+              <td>293,994 张（146,997 对）</td>
+              <td>Real：交通枢纽自然流量、双视角</td>
+              <td>D</td>
+              <td>是</td>
+              <td class="col-focus">Detecting diverse, long-tailed prohibited items in real security traffic using complementary X-ray views.</td>
+            </tr>
+            <tr class="row-yellow">
+              <td class="col-name">STCray</td>
+              <td>2025</td>
+              <td>20</td>
+              <td>45,693</td>
+              <td>46,642</td>
+              <td>Real：布置实拍</td>
+              <td>C, D, S, ZS, VQA, VG, Cap</td>
+              <td>否</td>
+              <td class="col-focus">Vision-language learning for concealed threat detection and grounding, with paired captions and dense annotations.</td>
+            </tr>
+            <tr class="row-pink">
+              <td class="col-name">DET-COMPASS</td>
+              <td>2025</td>
+              <td>370（含普通）</td>
+              <td>未单列</td>
+              <td>1,928 组（5 表达+RGB）</td>
+              <td>Real：COMPASS-XP 新增框标注</td>
+              <td>D, OVOD</td>
+              <td>否</td>
+              <td class="col-focus">Evaluating open-vocabulary X-ray detection across a broad object vocabulary with aligned RGB images.</td>
+            </tr>
+            <tr class="row-white">
+              <td class="col-name">XSeg</td>
+              <td>2026 论文</td>
+              <td>30</td>
+              <td>98,644</td>
+              <td>98,644</td>
+              <td>Real &amp; Synthetic</td>
+              <td>C, D, S</td>
+              <td>否</td>
+              <td class="col-focus">Large-scale contraband segmentation with detailed pixel-level annotations across multiple data sources.</td>
+            </tr>
+            <tr class="row-white">
+              <td class="col-name">IEDXray</td>
+              <td>2026</td>
+              <td>11（论文 9）</td>
+              <td>未单列（含正常）</td>
+              <td>17,360</td>
+              <td>Real：布置实拍、模拟爆炸装置</td>
+              <td>D; Caption</td>
+              <td>否</td>
+              <td class="col-focus">Localizing concealed explosive components and modified electronic devices using boxes and image captions.</td>
+            </tr>
+            <tr class="row-white">
+              <td class="col-name">Falcon-X</td>
+              <td>2026</td>
+              <td>3（部件类）</td>
+              <td>部件级任务</td>
+              <td>6,911 原图 + 41,454 反事实</td>
+              <td>Real 原图 + Synthetic 反事实</td>
+              <td>C, D, S; VQA, VG</td>
+              <td>否</td>
+              <td class="col-focus">Reasoning about explosive-device completeness from separated components through grounded language and counterfactual examples.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="table-footnote">
+          ZS: Zero-shot；OVOD: Open-vocabulary；VQA / VG / Cap: 视觉问答 / 视觉定位 / 图像描述。本次合并选用 8 个标黄数据集（排除 XSeg 与独立 114Xray）。
+        </div>
+
+        <footer class="slide-footer">
+          <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
+          <span class="page-num">04 / 12</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ==================== 第 5 页：类别方案 ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-content">
+        <header class="slide-header">
+          <h2 class="slide-title">类别方案</h2>
+          <div class="single-rule"></div>
+        </header>
+
+        <ol class="editorial-list compact">
+          <li class="editorial-item">
+            <span class="item-num">1.</span>
+            <span class="item-body"><span class="item-lead">合并范围：</span>整合 8 个来源数据集构建 36 类体系（v3）；双视角数据仅保留俯视角（DvXray OL / LDXray A_vertical）。</span>
+          </li>
+          <li class="editorial-item">
+            <span class="item-num">2.</span>
+            <span class="item-body"><span class="item-lead">合并同义类：</span>OPIXray 的 Multi-tool_Knife 和 CLCXray 的 SwissArmyKnife 统一为 Multi-tool knife。</span>
+          </li>
+          <li class="editorial-item">
+            <span class="item-num">3.</span>
+            <span class="item-body"><span class="item-lead">保留细类：</span>按刀片类型区分 Razor blade 和 Saw blade，各自保留独立标签。</span>
+          </li>
+          <li class="editorial-item">
+            <span class="item-num">4.</span>
+            <span class="item-body"><span class="item-lead">舍弃混杂类：</span>STCray 的 Wrench 混入了水泵钳，舍弃该来源的 Wrench。PIXray、PIDray 和 DvXray 的 Wrench 保留。</span>
+          </li>
+        </ol>
+
+        <footer class="slide-footer">
+          <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
+          <span class="page-num">05 / 12</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ==================== 第 6 页：Results ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-content">
+        <header class="slide-header">
+          <h2 class="slide-title">Results: Xray36 COCO v3</h2>
+          <div class="single-rule"></div>
+        </header>
+
+        <div class="kpi-strip">
+          <div class="kpi-cell">
+            <div class="kpi-value">8</div>
+            <div class="kpi-label">来源数据集</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-value">36</div>
+            <div class="kpi-label">统一类别数</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-value">277,924</div>
+            <div class="kpi-label">总图像数</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-value">505,172</div>
+            <div class="kpi-label">总标注框数</div>
+          </div>
+        </div>
+
+        <table class="split-table">
+          <thead>
+            <tr>
+              <th>数据划分</th>
+              <th>目标比例</th>
+              <th>图像数</th>
+              <th>标注框数</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="split-name">Train</td>
+              <td>70%</td>
+              <td>194,527</td>
+              <td>353,619</td>
+            </tr>
+            <tr>
+              <td class="split-name">Val</td>
+              <td>15%</td>
+              <td>41,695</td>
+              <td>75,776</td>
+            </tr>
+            <tr>
+              <td class="split-name">Test</td>
+              <td>15%</td>
+              <td>41,702</td>
+              <td>75,777</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="results-note">
+          验证与测试集已冻结，每类均 ≥ 126 图、131 框，已发布至 Hugging Face (v3)。
+        </p>
+
+        <footer class="slide-footer">
+          <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
+          <span class="page-num">06 / 12</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ==================== 第 7 页：合并后 36 类别总览 ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-content">
+        <header class="slide-header">
+          <h2 class="slide-title">Xray36 合并类别总览（共 36 类）</h2>
+          <div class="single-rule"></div>
+        </header>
+
+        <div class="classes-grid">
+          <ol class="classes-col">
+            <li class="class-row"><span class="class-idx">01.</span><span>Folding knife</span></li>
+            <li class="class-row"><span class="class-idx">02.</span><span>Multi-tool knife</span></li>
+            <li class="class-row"><span class="class-idx">03.</span><span>Utility knife</span></li>
+            <li class="class-row"><span class="class-idx">04.</span><span>Straight knife</span></li>
+            <li class="class-row"><span class="class-idx">05.</span><span>Razor blade</span></li>
+            <li class="class-row"><span class="class-idx">06.</span><span>Saw blade</span></li>
+            <li class="class-row"><span class="class-idx">07.</span><span>Shaving razor</span></li>
+            <li class="class-row"><span class="class-idx">08.</span><span>Scissors</span></li>
+            <li class="class-row"><span class="class-idx">09.</span><span>Nail cutter</span></li>
+            <li class="class-row"><span class="class-idx">10.</span><span>Power bank with prismatic cells</span></li>
+            <li class="class-row"><span class="class-idx">11.</span><span>Power bank with cylindrical cells</span></li>
+            <li class="class-row"><span class="class-idx">12.</span><span>Lighter</span></li>
+          </ol>
+
+          <ol class="classes-col">
+            <li class="class-row"><span class="class-idx">13.</span><span>Mobile phone</span></li>
+            <li class="class-row"><span class="class-idx">14.</span><span>Laptop computer</span></li>
+            <li class="class-row"><span class="class-idx">15.</span><span>Tablet computer</span></li>
+            <li class="class-row"><span class="class-idx">16.</span><span>Umbrella</span></li>
+            <li class="class-row"><span class="class-idx">17.</span><span>Can (non-aerosol)</span></li>
+            <li class="class-row"><span class="class-idx">18.</span><span>Plastic bottle</span></li>
+            <li class="class-row"><span class="class-idx">19.</span><span>VacuumCup</span></li>
+            <li class="class-row"><span class="class-idx">20.</span><span>CartonDrinks</span></li>
+            <li class="class-row"><span class="class-idx">21.</span><span>Pressure vessel</span></li>
+            <li class="class-row"><span class="class-idx">22.</span><span>Pliers</span></li>
+            <li class="class-row"><span class="class-idx">23.</span><span>Wrench</span></li>
+            <li class="class-row"><span class="class-idx">24.</span><span>Hammer</span></li>
+          </ol>
+
+          <ol class="classes-col">
+            <li class="class-row"><span class="class-idx">25.</span><span>Manual screwdriver</span></li>
+            <li class="class-row"><span class="class-idx">26.</span><span>Dart</span></li>
+            <li class="class-row"><span class="class-idx">27.</span><span>Baseball bat</span></li>
+            <li class="class-row"><span class="class-idx">28.</span><span>Baton</span></li>
+            <li class="class-row"><span class="class-idx">29.</span><span>Handcuffs</span></li>
+            <li class="class-row"><span class="class-idx">30.</span><span>Ammunition cartridge</span></li>
+            <li class="class-row"><span class="class-idx">31.</span><span>Syringe</span></li>
+            <li class="class-row"><span class="class-idx">32.</span><span>Explosive</span></li>
+            <li class="class-row"><span class="class-idx">33.</span><span>Packaged fireworks</span></li>
+            <li class="class-row"><span class="class-idx">34.</span><span>Battery</span></li>
+            <li class="class-row"><span class="class-idx">35.</span><span>Gun</span></li>
+            <li class="class-row"><span class="class-idx">36.</span><span>3D-printed gun</span></li>
+          </ol>
+        </div>
+
+        <footer class="slide-footer">
+          <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
+          <span class="page-num">07 / 12</span>
+        </footer>
+      </section>
+    </div>
+  
+
+
+    <!-- ==================== 第 1 页：封面 ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-cover">
+        <div class="cover-top-label">ZERO-SHOT EVALUATION · XRAY36</div>
+
+        <div class="cover-center">
+          <h1 class="cover-title">Weekly Progress</h1>
+          <div class="single-rule-short cover-rule-gap"></div>
+          <p class="cover-subtitle">SigLIP 2 在 X-Ray 图像上的零样本识别实验</p>
+        </div>
+
+        <div class="cover-bottom">
+          2026年12月
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 第 2 页：Motivation ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-content">
+        <header class="slide-header">
+          <h2 class="slide-title">Motivation</h2>
+          <div class="single-rule"></div>
+        </header>
+
+        <ol class="editorial-list siglip-list">
+          <li class="editorial-item">
+            <span class="item-num">1.</span>
+            <span class="item-body"><span class="item-lead">评估零样本识别能力：</span>测试 SigLIP 2 在安检 X 光多类别（Xray36）场景中的零样本目标识别表现。</span>
+          </li>
+          <li class="editorial-item">
+            <span class="item-num">2.</span>
+            <span class="item-body"><span class="item-lead">验证领域语义先验：</span>判断未经安检数据微调的 SigLIP 2 是否已具备 X-Ray 相关的视觉语义知识。</span>
+          </li>
+          <li class="editorial-item">
+            <span class="item-num">3.</span>
+            <span class="item-body"><span class="item-lead">明确关键影响因素：</span>对比模型规模、分辨率方式、图像裁剪范围与文本提示，指导后续方案选型。</span>
+          </li>
+        </ol>
+
+        <footer class="slide-footer">
+          <span>WEEKLY PROGRESS · SIGLIP 2 ZERO-SHOT ON X-RAY</span>
+          <span class="page-num">09 / 12</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ==================== 第 3 页：Method ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-content">
+        <header class="slide-header">
+          <h2 class="slide-title">Method: 实验设置</h2>
+          <div class="single-rule"></div>
+        </header>
+
+        <table class="setup-table">
+          <tbody>
+            <tr>
+              <td class="setup-key">评测数据</td>
+              <td>Xray36 COCO v3（val），36 类 × 50 目标 = 1,800 个标注目标（1,756 张原图）；共 5 × 2 × 3 = 30 组条件。</td>
+            </tr>
+            <tr>
+              <td class="setup-key">模型规模</td>
+              <td>B/16、L/16、So400m/16（覆盖不同视觉骨干参数量）。</td>
+            </tr>
+            <tr>
+              <td class="setup-key">分辨率机制</td>
+              <td>固定 384×384 vs NaFlex（动态长宽比，上限 576 patches）。</td>
+            </tr>
+            <tr>
+              <td class="setup-key">图像输入</td>
+              <td>1.0× 裁图（紧贴目标框）、1.5× 裁图（含上下文）、整图。</td>
+            </tr>
+            <tr>
+              <td class="setup-key">文本提示</td>
+              <td>类名（classname） vs 类别定义（definition）。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <footer class="slide-footer">
+          <span>WEEKLY PROGRESS · SIGLIP 2 ZERO-SHOT ON X-RAY</span>
+          <span class="page-num">10 / 12</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ==================== 第 4 页：Results ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-content">
+        <header class="slide-header">
+          <h2 class="slide-title">Results</h2>
+          <div class="single-rule"></div>
+        </header>
+
+        <div class="best-banner">
+          <strong>最优配置：</strong>So400m/16 NaFlex + 类名提示 + 1.0× 裁图（30 组条件中排名第 1）
+        </div>
+
+        <div class="kpi-strip-3">
+          <div class="kpi-cell">
+            <div class="kpi-value">34.67%</div>
+            <div class="kpi-label">最优 Top-1（624 / 1,800）</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-value">50.33%</div>
+            <div class="kpi-label">最优 Top-3（906 / 1,800）</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-value">12.5×</div>
+            <div class="kpi-label">相对 36 类随机基线（2.78%）</div>
+          </div>
+        </div>
+
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th>单因素对比配置（基于最优条件替换单一因素）</th>
+              <th>Top-1</th>
+              <th>Top-3</th>
+              <th>较最优</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-best">
+              <td>So400m/16 NaFlex · 类名 · 1.0× 裁图（最优）</td>
+              <td>34.67%</td>
+              <td>50.33%</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>改图像输入：1.5× 裁图</td>
+              <td>30.94%</td>
+              <td>50.11%</td>
+              <td>-3.72 pp</td>
+            </tr>
+            <tr>
+              <td>改分辨率机制：固定 384（So400m/16）</td>
+              <td>29.17%</td>
+              <td>47.56%</td>
+              <td>-5.50 pp</td>
+            </tr>
+            <tr>
+              <td>改文本提示：类别定义（definition）</td>
+              <td>28.83%</td>
+              <td>45.78%</td>
+              <td>-5.83 pp</td>
+            </tr>
+            <tr>
+              <td>改图像输入：整图（full image）</td>
+              <td>7.06%</td>
+              <td>21.06%</td>
+              <td>-27.61 pp</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <footer class="slide-footer">
+          <span>WEEKLY PROGRESS · SIGLIP 2 ZERO-SHOT ON X-RAY</span>
+          <span class="page-num">11 / 12</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ==================== 第 5 页：Takeaways ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-content">
+        <header class="slide-header">
+          <h2 class="slide-title">Takeaways</h2>
+          <div class="single-rule"></div>
+        </header>
+
+        <ol class="editorial-list siglip-list">
+          <li class="editorial-item">
+            <span class="item-num">1.</span>
+            <span class="item-body"><span class="item-lead">指定框下分类效果不错：</span>36 类零样本 1.0× 裁图 Top-1 达 34.67%、Top-3 达 50.33%，轮廓清晰类别（如 Wrench 84%、Laptop 82%、Pliers 76%）识别率较高。</span>
+          </li>
+          <li class="editorial-item">
+            <span class="item-num">2.</span>
+            <span class="item-body"><span class="item-lead">具备 X-Ray 语义知识，但依赖目标定位：</span>1.0× 紧框裁图（34.67%）远优于整图（7.06%），说明框出目标能有效消除背景杂物干扰。</span>
+          </li>
+          <li class="editorial-item">
+            <span class="item-num">3.</span>
+            <span class="item-body"><span class="item-lead">选型结论：</span>大模型结合 NaFlex 动态分辨率与简洁类名提示表现最优，适合作为后续检测与微调的强视觉语义基线。</span>
+          </li>
+        </ol>
+
+        <footer class="slide-footer">
+          <span>WEEKLY PROGRESS · SIGLIP 2 ZERO-SHOT ON X-RAY</span>
+          <span class="page-num">12 / 12</span>
+        </footer>
+      </section>
+    </div>
+  
+  </main>
+
+  <script>
+    function fitSlides() {
+      const maxW = Math.min(window.innerWidth - 48, 1280);
+      const scale = Math.min(1, maxW / 1280);
+      document.querySelectorAll('.slide-wrap').forEach(wrap => {
+        wrap.style.transform = scale < 1 ? `scale(${scale})` : 'none';
+        wrap.style.marginBottom = scale < 1 ? `${-(720 * (1 - scale))}px` : '0px';
+      });
+    }
+    window.addEventListener('resize', fitSlides);
+    fitSlides();
+  </script>
+</body>
+</html>
