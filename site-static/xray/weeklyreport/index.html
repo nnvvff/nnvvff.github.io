@@ -619,6 +619,53 @@
       border-bottom: none;
     }
 
+    /* ==================== 第三周诊断实验表 ==================== */
+    .diag-table {
+      width: 100%;
+      margin-top: 22px;
+      border-collapse: collapse;
+      font-size: 20pt;
+      line-height: 1.35;
+      color: var(--color-text);
+      flex-shrink: 0;
+    }
+
+    .diag-table th,
+    .diag-table td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--color-rule);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .diag-table th {
+      color: var(--color-blue);
+      font-weight: 700;
+      border-bottom: 2px solid var(--color-blue);
+      padding-top: 4px;
+      padding-bottom: 10px;
+    }
+
+    .diag-table th:first-child,
+    .diag-table td:first-child {
+      padding-left: 6px;
+    }
+
+    .diag-table th:last-child,
+    .diag-table td:last-child {
+      padding-right: 6px;
+    }
+
+    .diag-table td.diag-metric {
+      font-weight: 700;
+      color: var(--color-blue);
+      white-space: nowrap;
+    }
+
+    .diag-table tr:last-child td {
+      border-bottom: none;
+    }
+
     /* ==================== 打印 / 导出 PDF / 转 PPT ==================== */
     @page {
       size: 13.3333in 7.5in;
@@ -696,7 +743,7 @@
 
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
-          <span class="page-num">02 / 12</span>
+          <span class="page-num">02 / 16</span>
         </footer>
       </section>
     </div>
@@ -841,7 +888,7 @@
 
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
-          <span class="page-num">03 / 12</span>
+          <span class="page-num">03 / 16</span>
         </footer>
       </section>
     </div>
@@ -986,7 +1033,7 @@
 
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
-          <span class="page-num">04 / 12</span>
+          <span class="page-num">04 / 16</span>
         </footer>
       </section>
     </div>
@@ -1020,7 +1067,7 @@
 
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
-          <span class="page-num">05 / 12</span>
+          <span class="page-num">05 / 16</span>
         </footer>
       </section>
     </div>
@@ -1089,7 +1136,7 @@
 
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
-          <span class="page-num">06 / 12</span>
+          <span class="page-num">06 / 16</span>
         </footer>
       </section>
     </div>
@@ -1151,7 +1198,7 @@
 
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · X-RAY DATASET MERGING</span>
-          <span class="page-num">07 / 12</span>
+          <span class="page-num">07 / 16</span>
         </footer>
       </section>
     </div>
@@ -1200,7 +1247,7 @@
 
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · SIGLIP 2 ZERO-SHOT ON X-RAY</span>
-          <span class="page-num">09 / 12</span>
+          <span class="page-num">09 / 16</span>
         </footer>
       </section>
     </div>
@@ -1240,7 +1287,7 @@
 
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · SIGLIP 2 ZERO-SHOT ON X-RAY</span>
-          <span class="page-num">10 / 12</span>
+          <span class="page-num">10 / 16</span>
         </footer>
       </section>
     </div>
@@ -1317,7 +1364,7 @@
 
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · SIGLIP 2 ZERO-SHOT ON X-RAY</span>
-          <span class="page-num">11 / 12</span>
+          <span class="page-num">11 / 16</span>
         </footer>
       </section>
     </div>
@@ -1347,7 +1394,133 @@
 
         <footer class="slide-footer">
           <span>WEEKLY PROGRESS · SIGLIP 2 ZERO-SHOT ON X-RAY</span>
-          <span class="page-num">12 / 12</span>
+          <span class="page-num">12 / 16</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ==================== 第 13 页：第三周封面 ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-cover">
+        <div class="cover-top-label">BOTTLENECK DIAGNOSIS · SIGLIP 2 ON X-RAY</div>
+
+        <div class="cover-center">
+          <h1 class="cover-title">Weekly Progress</h1>
+          <div class="single-rule-short cover-rule-gap"></div>
+          <p class="cover-subtitle">SigLIP 2 在 X-Ray 上的性能瓶颈诊断</p>
+        </div>
+
+        <div class="cover-bottom">
+          2026年12月
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 第 14 页：Motivation ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-content">
+        <header class="slide-header">
+          <h2 class="slide-title">Motivation</h2>
+          <div class="single-rule"></div>
+        </header>
+
+        <ol class="editorial-list siglip-list">
+          <li class="editorial-item">
+            <span class="item-num">1.</span>
+            <span class="item-body"><span class="item-lead">提升 X-Ray 识别表现：</span>进一步提升 SigLIP 2 在安检 X 光图像上的目标识别准确率。</span>
+          </li>
+          <li class="editorial-item">
+            <span class="item-num">2.</span>
+            <span class="item-body"><span class="item-lead">定位核心性能瓶颈：</span>初步判断当前受限的原因究竟来自 Image Encoder、Text Encoder，还是两者的图文特征未对齐。</span>
+          </li>
+        </ol>
+
+        <footer class="slide-footer">
+          <span>WEEKLY PROGRESS · SIGLIP 2 BOTTLENECK DIAGNOSIS</span>
+          <span class="page-num">14 / 16</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ==================== 第 15 页：What I Tried & Results ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-content">
+        <header class="slide-header">
+          <h2 class="slide-title">What I Tried &amp; Results</h2>
+          <div class="single-rule"></div>
+        </header>
+
+        <div class="kpi-strip-3">
+          <div class="kpi-cell">
+            <div class="kpi-value">34.3% → 36%</div>
+            <div class="kpi-label">修改 Text Prompt 准确率</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-value">70.5%</div>
+            <div class="kpi-label">X-Ray 图像类内相似度</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-value">78.28%</div>
+            <div class="kpi-label">冻结图像特征 + 多项逻辑回归</div>
+          </div>
+        </div>
+
+        <table class="diag-table">
+          <thead>
+            <tr>
+              <th>尝试与诊断实验</th>
+              <th>结果</th>
+              <th>观察结论</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>修改 Text Prompt</td>
+              <td class="diag-metric">34.3% → 36%</td>
+              <td>仅小幅提升，调 Prompt 收益不大</td>
+            </tr>
+            <tr>
+              <td>比较 X-Ray 图像类内相似度</td>
+              <td class="diag-metric">70.5%</td>
+              <td>同类 X-Ray 图像特征聚集性较好</td>
+            </tr>
+            <tr>
+              <td>冻结图像特征训练多项逻辑回归</td>
+              <td class="diag-metric">78.28%</td>
+              <td>视觉特征本身可分性强，远高于零样本</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <footer class="slide-footer">
+          <span>WEEKLY PROGRESS · SIGLIP 2 BOTTLENECK DIAGNOSIS</span>
+          <span class="page-num">15 / 16</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ==================== 第 16 页：Takeaways ==================== -->
+    <div class="slide-wrap">
+      <section class="slide slide-content">
+        <header class="slide-header">
+          <h2 class="slide-title">Takeaways</h2>
+          <div class="single-rule"></div>
+        </header>
+
+        <ol class="editorial-list siglip-list">
+          <li class="editorial-item">
+            <span class="item-num">1.</span>
+            <span class="item-body"><span class="item-lead">Image Encoder 没有问题：</span>X-Ray 图像类内相似度达 70.5%，在冻结图像特征上训练多项逻辑回归可达 78.28%，说明图像编码器已具备良好判别表征。</span>
+          </li>
+          <li class="editorial-item">
+            <span class="item-num">2.</span>
+            <span class="item-body"><span class="item-lead">瓶颈定位在 Text Encoder 或图文未对齐：</span>修改 Text Prompt 仅带来小幅提升（34.3% → 36%），核心问题在于文本侧表征或图像与文本特征在 X-Ray 领域尚未对齐。</span>
+          </li>
+        </ol>
+
+        <footer class="slide-footer">
+          <span>WEEKLY PROGRESS · SIGLIP 2 BOTTLENECK DIAGNOSIS</span>
+          <span class="page-num">16 / 16</span>
         </footer>
       </section>
     </div>
